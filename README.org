@@ -1,0 +1,35 @@
+* Xray Reality Quickstart
+
+** Pick a server
+
+Host in *Japan* for speed if you're heading to the mainland. If things get
+choppy (GFW sweeps sometimes target JP traffic), fall back to *US* -- expect
+~2x RTT but streaming still works fine. Europe is slow; skip it unless you
+have a policy reason.
+
+** Setup
+
+1. Install xray on your box ([[https://github.com/XTLS/Xray-install][install script]])
+
+2. Generate your credentials:
+   #+begin_src bash
+   xray uuid            # -> client id
+   xray x25519          # -> privateKey + publicKey
+   openssl rand -hex 8  # -> shortId
+   #+end_src
+
+3. Copy =xray.config.json= to =/usr/local/etc/xray/config.json= and sub in
+   the values from step 2. Update =dest= and =serverNames= to point to your
+   domain, and change the port if you're already serving HTTPS on 443.
+
+4. Start it:
+   #+begin_src bash
+   sudo systemctl start xray
+   #+end_src
+
+5. Generate a client QR code to scan from v2rayNG / Shadowrocket / etc:
+   #+begin_src bash
+   echo -n "vless://CLIENT_UUID@YOUR_SERVER:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=YOUR_DOMAIN&fp=chrome&pbk=YOUR_PUBLIC_KEY&sid=YOUR_SHORT_ID&type=tcp#xray" \
+     | qrencode -t ansiutf8
+   #+end_src
+   Install =qrencode= if you don't have it (=apt install qrencode= / =brew install qrencode=).
